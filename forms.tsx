@@ -209,10 +209,12 @@ export function Contact() {
       return;
     }
     if (busy || status || preview) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 16000);
     wait(true);
     try {
       const r = await fetch("/api/enquiry", {
-        signal: AbortSignal.timeout(15000),
+        signal: controller.signal,
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -226,7 +228,22 @@ export function Contact() {
         );
         return;
       }
-      if (r.status !== 201 || (await r.json()).ok !== true) throw Error();
+      const response = await r.json().catch(() => null);
+      if (r.status !== 201 || response?.ok !== true) {
+        const code =
+          typeof response?.code === "string" &&
+          /^[A-Z_]{3,25}$/.test(response.code)
+            ? response.code
+            : "HTTP_" + r.status;
+        err(
+          "We couldn’t confirm your enquiry. Your entries are still here. Please call " +
+            phone +
+            " if you need help. (" +
+            code +
+            ")",
+        );
+        return;
+      }
       msg("Thanks! We’ve received your enquiry.");
       track("inquiry_sent");
     } catch {
@@ -236,6 +253,7 @@ export function Contact() {
           ".",
       );
     } finally {
+      clearTimeout(timer);
       wait(false);
     }
   }
@@ -251,7 +269,7 @@ export function Contact() {
         </p>
       </div>
       <form
-        className="panel"
+        className="panel enquiryPanel"
         method="post"
         action="/api/enquiry"
         onSubmit={submit}
@@ -264,7 +282,7 @@ export function Contact() {
         )}
         {!status && (
           <>
-            <fieldset className="contents" disabled={busy}>
+            <fieldset className="enquiryFields" disabled={busy}>
               <small>{step ? "02 / Project" : "01 / Your details"}</small>
               {!step ? (
                 <>
@@ -303,6 +321,7 @@ export function Contact() {
                           type="button"
                           aria-pressed={a.includes(x)}
                           onClick={() => {
+                            err("");
                             set({
                               ...v,
                               Services: (a.includes(x)
@@ -322,9 +341,14 @@ export function Contact() {
                   {field("Objectives", "Business objectives")}
                   {field("Budget", "Monthly budget", "text", options[3])}
                   {field("Details", "Project details", "area")}
-                  <p>
+                  <p className="enquiryPrivacy">
                     We’ll use these details to discuss your project.{" "}
-                    <a className="underline" href="/privacy">
+                    <a
+                      className="underline"
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener"
+                    >
                       Privacy policy
                     </a>
                   </p>

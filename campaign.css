@@ -1309,3 +1309,11 @@ footer .trace .solid {
     grid-column: span 2;
   }
 }
+.enquiryPanel .enquiryFields{display:block;min-width:0;border:0;padding:0;margin:0}
+.enquiryPanel .enquiryPrivacy{font-size:16px;line-height:1.55;margin:20px 0 24px;color:#ddd}
+.enquiryPanel .enquiryPrivacy a{display:inline;min-height:0;white-space:nowrap}
+.enquiryPanel [role=alert]:not(:empty){padding:14px 16px;border-left:3px solid var(--y);background:#ffffff0a;overflow-wrap:anywhere;font-size:16px;line-height:1.5}
+.enquiryPanel [role=status]:not(:empty){font-size:24px;color:var(--y)}
+.enquiryPanel input,.enquiryPanel select,.enquiryPanel textarea{min-width:0;max-width:100%;box-sizing:border-box}
+.enquiryPanel :is(input,select,textarea):focus{border-color:var(--y)}
+.enquiryPanel [disabled] .cta{cursor:wait;opacity:.7}
