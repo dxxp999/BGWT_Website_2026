@@ -76,7 +76,12 @@ export default async function handler(req, res) {
   if (!key) return fail(503, "SERVER_KEY_MISSING");
   let endpoint;
   try {
-    const url = new URL(project);
+    let url = new URL(project);
+    // Accept a project dashboard link, but never send the key to the dashboard.
+    const dashboard = url.pathname.match(/^\/dashboard\/project\/([a-z0-9]{20})(?:\/|$)/);
+    if (url.origin === "https://supabase.com" && dashboard) {
+      url = new URL("https://" + dashboard[1] + ".supabase.co");
+    }
     if (
       url.protocol !== "https:" ||
       url.username ||
